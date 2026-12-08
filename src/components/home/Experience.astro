@@ -1,0 +1,74 @@
+---
+import { getPortfolio, type Portfolio } from '../../lib/portfolio';
+
+type Role = Portfolio['experience'][number];
+
+// Consecutive roles at the same company read as one career step, so they share a card.
+const groups: { company: string; roles: Role[] }[] = [];
+for (const role of getPortfolio().experience) {
+  const last = groups.at(-1);
+  if (last?.company === role.company) last.roles.push(role);
+  else groups.push({ company: role.company, roles: [role] });
+}
+---
+<section id="experience" class="section alt">
+  <div class="wrap">
+    <p class="eyebrow">Experience</p>
+    <h2 class="h2">Where I've worked</h2>
+    <ol class="groups">
+      {groups.map((g) => (
+        <li class="card group">
+          <h3 class="company">{g.company}</h3>
+          <ol class="roles">
+            {g.roles.map((r) => (
+              <li class="role">
+                <div class="head">
+                  <h4 class="h3">{r.position}</h4>
+                  <p class="mono when">{r.period}</p>
+                </div>
+                <p class="muted where">{r.location}</p>
+                <ul class="achievements">
+                  {r.achievements.map((a) => <li>{a}</li>)}
+                </ul>
+              </li>
+            ))}
+          </ol>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .groups, .roles { list-style: none; margin: 0; padding: 0; }
+  .groups { display: grid; gap: 20px; }
+  .company {
+    margin: 0 0 8px;
+    font-family: var(--ds-font-heading);
+    font-size: 24px;
+    letter-spacing: -0.01em;
+    color: var(--ds-ink);
+  }
+  .role {
+    position: relative;
+    padding: 16px 0 4px 22px;
+    border-left: 2px solid var(--ds-border);
+  }
+  .role::before {
+    content: '';
+    position: absolute;
+    left: -7px;
+    top: 22px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--ds-bg);
+    border: 2px solid var(--ds-accent);
+  }
+  .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+  .when { margin: 0; font-size: 13px; color: var(--ds-fg-muted); }
+  .where { margin: 4px 0 0; font-size: 14px; }
+  .achievements { margin: 12px 0 0; padding-left: 18px; line-height: 1.6; color: var(--ds-fg); }
+  .achievements li + li { margin-top: 6px; }
+  .achievements li::marker { color: var(--ds-accent); }
+</style>

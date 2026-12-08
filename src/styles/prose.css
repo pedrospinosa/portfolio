@@ -1,0 +1,66 @@
+/* Long-form text: blog posts. */
+.prose {
+  font-size: 18px;
+  line-height: 1.75;
+  color: var(--ds-fg);
+  overflow-wrap: break-word;
+}
+.prose > * { margin-block: 0; }
+.prose > * + * { margin-top: 1.25em; }
+.prose h2, .prose h3 {
+  font-family: var(--ds-font-heading);
+  letter-spacing: -0.015em;
+  color: var(--ds-ink);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.prose h2 { margin-top: 2.2em; font-size: 30px; }
+.prose h3 { margin-top: 1.8em; font-size: 23px; }
+.prose h2 + *, .prose h3 + * { margin-top: 0.75em; }
+.prose a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.prose ul, .prose ol { padding-left: 1.4em; }
+.prose li + li { margin-top: 0.35em; }
+.prose li::marker { color: var(--ds-accent); }
+.prose blockquote {
+  margin-inline: 0;
+  padding: 4px 0 4px 20px;
+  border-left: 3px solid var(--ds-accent);
+  color: var(--ds-fg-muted);
+}
+.prose hr { border: 0; border-top: 1px solid var(--ds-border); margin-block: 2.5em; }
+
+.prose :not(pre) > code {
+  padding: 0.1em 0.4em;
+  border-radius: 6px;
+  background: var(--ds-surface-2);
+  font-family: var(--ds-font-mono);
+  font-size: 0.86em;
+}
+.prose pre.astro-code {
+  padding: 18px 20px;
+  border-radius: 12px;
+  border: 1px solid var(--code-bd);
+  background-color: var(--code-card) !important;
+  color: var(--code-fg);
+  overflow-x: auto;
+  font: 14.5px/1.65 var(--ds-font-mono);
+}
+.prose pre.astro-code code { font: inherit; }
+
+.prose img { max-width: 100%; height: auto; border-radius: 12px; }
+
+.prose table { width: 100%; border-collapse: collapse; font-size: 16px; }
+.prose th, .prose td { padding: 8px 12px; border-bottom: 1px solid var(--ds-border); text-align: left; }
+
+/* Figures are light-background diagrams: they keep a white card in dark mode too. */
+.prose figure { margin-inline: 0; margin-top: 2em; margin-bottom: 2em; }
+.prose figure .frame {
+  display: block;
+  padding: 12px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid var(--ds-border);
+}
+.prose figure img { display: block; width: 100%; border-radius: 6px; }
+.prose figcaption { margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--ds-fg-muted); text-align: center; }
+.prose figure.wide { margin-inline: clamp(-120px, -8cqi, 0px); }

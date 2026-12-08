@@ -1,0 +1,23 @@
+---
+import { getPortfolio, href } from '../../lib/portfolio';
+
+const { personal } = getPortfolio();
+---
+<section id="contact" class="section alt">
+  <div class="wrap inner">
+    <p class="eyebrow">Contact</p>
+    <h2 class="h2">Get in touch</h2>
+    <p class="lead">Questions about a post, Kubeflow, or ML platforms? Send me an email.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href={`mailto:${personal.email}`}>{personal.email}</a>
+      <a class="btn btn-secondary" href={href(personal.linkedin)} rel="me">LinkedIn</a>
+      <a class="btn btn-secondary" href={href(personal.github)} rel="me">GitHub</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .inner { text-align: center; }
+  .lead { max-width: 560px; margin: -16px auto 0; }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
+</style>

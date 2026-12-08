@@ -1,0 +1,46 @@
+/* The raw palette and font names, copied from the dagship website (src/styles/tokens.css).
+   Colours only, no meaning. */
+:root {
+  --ds-blue-50: #EEF4FE;
+  --ds-blue-100: #DCE8FD;
+  --ds-blue-300: #8AB4FF;
+  --ds-blue-500: #3D86F2;
+  --ds-blue-600: #1A6FE8;
+  --ds-blue-700: #1559C2;
+  --ds-navy-200: #C9C4FF;
+  --ds-navy-900: #241B5E;
+
+  --ds-white: #FFFFFF;
+  --ds-gray-50: #F6F8FB;
+  --ds-gray-100: #EDF1F7;
+  --ds-gray-200: #E1E6EE;
+  --ds-gray-400: #9AA3C2;
+  --ds-gray-600: #4B5563;
+  --ds-gray-900: #111827;
+
+  --ds-night-950: #070B18;
+  --ds-night-900: #0B1020;
+  --ds-night-850: #0E1430;
+  --ds-night-800: #0F1530;
+  --ds-night-750: #121831;
+  --ds-night-700: #161D3E;
+  --ds-night-650: #16224A;
+  --ds-night-600: #1A2140;
+  --ds-night-550: #232B55;
+  --ds-night-500: #262E50;
+  --ds-night-450: #262E5C;
+  --ds-night-400: #3A4578;
+  --ds-night-300: #5B668F;
+  --ds-night-200: #A6AEC7;
+  --ds-night-100: #E6E9F5;
+  --ds-night-50: #E7EAF3;
+
+  --ds-mint-300: #9BE7C4;
+  --ds-amber-300: #FFD08A;
+  --ds-pink-300: #F7A8C8;
+  --ds-violet-300: #C9A8FF;
+
+  --ds-font-heading: 'Space Grotesk Variable', Inter, system-ui, sans-serif;
+  --ds-font-body: 'Inter Variable', system-ui, sans-serif;
+  --ds-font-mono: 'JetBrains Mono Variable', ui-monospace, Menlo, monospace;
+}

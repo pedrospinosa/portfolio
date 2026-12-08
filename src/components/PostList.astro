@@ -1,0 +1,45 @@
+---
+import { formatDate, postUrl, readingMinutes, type Post } from '../lib/posts';
+
+interface Props {
+  posts: Post[];
+}
+
+const { posts } = Astro.props;
+---
+<ul class="posts">
+  {posts.map((post) => (
+    <li>
+      <a class="card post" href={postUrl(post)}>
+        <p class="meta mono">
+          <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+          <span aria-hidden="true">·</span>
+          <span>{readingMinutes(post)} min read</span>
+          {post.data.draft && <span class="draft">Draft</span>}
+        </p>
+        <h3 class="h3">{post.data.title}</h3>
+        <p class="muted desc">{post.data.description}</p>
+        {post.data.tags.length > 0 && (
+          <ul class="chips">
+            {post.data.tags.map((t) => <li class="chip accent">{t}</li>)}
+          </ul>
+        )}
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .posts { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+  .post { display: flex; flex-direction: column; gap: 10px; color: inherit; transition: border-color .15s; }
+  .post:hover { text-decoration: none; color: inherit; border-color: var(--ds-accent); }
+  .post:hover .h3 { color: var(--ds-accent); }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 13px; color: var(--ds-fg-muted); }
+  .desc { margin: 0; line-height: 1.6; }
+  .draft {
+    padding: 1px 8px;
+    border-radius: 999px;
+    border: 1px dashed var(--ds-wire-muted);
+    font-size: 12px;
+  }
+</style>

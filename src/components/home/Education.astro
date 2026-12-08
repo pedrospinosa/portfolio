@@ -1,0 +1,39 @@
+---
+import { getPortfolio } from '../../lib/portfolio';
+
+const { education, certifications } = getPortfolio();
+---
+<section id="education" class="section">
+  <div class="wrap cols">
+    <div>
+      <p class="eyebrow">Education</p>
+      <ul class="list">
+        {education.map((e) => (
+          <li class="card">
+            <h3 class="h3">{e.degree}</h3>
+            <p class="line">{e.institution}</p>
+            <p class="muted mono small">{e.period} · {e.location}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div>
+      <p class="eyebrow">Certifications</p>
+      <ul class="list">
+        {certifications.map((c) => (
+          <li class="card">
+            <h3 class="h3">{c.name}</h3>
+            <p class="muted line">{c.issuer}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 40px; }
+  .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .line { margin: 6px 0 0; }
+  .small { margin: 6px 0 0; font-size: 13px; }
+</style>
