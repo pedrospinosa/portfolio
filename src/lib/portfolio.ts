@@ -1,6 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { parse } from 'yaml';
+// ?raw makes Vite track the file, so the dev server reloads when portfolio.yml changes.
+import source from '../../portfolio.yml?raw';
 import { z } from 'astro/zod';
 
 const skillGroup = z.object({
@@ -88,13 +88,9 @@ export function sortSkillGroups(groups: SkillGroup[]): SkillGroup[] {
 /** Prefix https:// to the bare hosts portfolio.yml uses (github.com/..., linkedin.com/...). */
 export const href = (url: string) => (/^https?:\/\//.test(url) ? url : `https://${url}`);
 
-let cached: Portfolio | undefined;
+const data = schema.parse(parse(source));
+const portfolio: Portfolio = { ...data, skills: sortSkillGroups(data.skills) };
 
 export function getPortfolio(): Portfolio {
-  if (!cached) {
-    const raw = parse(readFileSync(join(process.cwd(), 'portfolio.yml'), 'utf8'));
-    const data = schema.parse(raw);
-    cached = { ...data, skills: sortSkillGroups(data.skills) };
-  }
-  return cached;
+  return portfolio;
 }
