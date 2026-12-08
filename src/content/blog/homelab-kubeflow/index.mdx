@@ -1,0 +1,186 @@
+---
+title: How I built a homelab for the Kubeflow ecosystem
+description: I turned an old MacBook Pro into a single-machine ML platform for the Kubeflow ecosystem. What runs on it, how it is built as code, and what broke along the way.
+pubDate: 2026-12-07
+draft: true
+tags: [Kubeflow, Kubernetes, MLOps, Homelab]
+---
+import Figure from '../../../components/Figure.astro';
+import layers from './layers.png';
+import twoFrontDoors from './two-front-doors.png';
+import pinToProof from './pin-to-proof.png';
+import powerCut from './power-cut.png';
+import disk from './disk.png';
+import profiles from './profiles.png';
+
+{/* Draft until github.com/dagship-io/homelab and github.com/pedrospinosa/t2-mac-ubuntu-server are public. */}
+
+I've worked with Kubeflow for about four years, but I had never deployed it from scratch. Recently, I was very interested in learning more about all the components of Kubeflow, and also putting it into practice and contributing to the Kubeflow and Kubernetes community. I also wanted a place to run personal workloads and test tools that use the platform. I have a good laptop, but it's not enough to handle my personal work and run an entire platform supporting AI/ML workloads. So I decided to turn an old machine into a dedicated server for this platform.
+
+In this article, I will show you how I started from this machine and built an entire ML platform in-house for the Kubeflow ecosystem: what runs on it, how the pieces fit together, and what broke along the way. It's important to say that this article is not about creating a production AI platform. What I made is for testing purposes. If you want to build your personal platform to test and run personal workloads, maybe this article is a good reference for you!
+
+## What I built
+
+During this work, I built a repo called homelab ([see it here](https://github.com/dagship-io/homelab)). It works as platform-as-code, which basically means it holds the state of the homelab as it is deployed today on my home server. I wanted to build it this way so I could deploy it again whenever I need to. Each component can be installed on its own, and the repo has a script to install each one. For the Kubeflow components, I used the public manifests that each project publishes, pinned to a version.
+
+The homelab is a Kubernetes cluster that uses kind (a tool that runs Kubernetes nodes as Docker containers). Since my homelab runs on a single machine, I need a way to simulate nodes, because it's important to test workloads on the platform with more than one node. That's why I use kind and not k3s or kubeadm.
+
+The homelab was built with these components:
+
+- Kubeflow Pipelines and Argo Workflows
+- Kubeflow Trainer and Kubeflow Spark Operator
+- MLflow
+- KServe
+
+<Figure src={layers} alt="What runs on the machine, by layer" caption="What runs on the machine, by layer" />
+
+The first ones, Kubeflow Pipelines and Argo Workflows, are the layer that executes my DAG workloads. Kubeflow Pipelines already runs on Argo's controller, so what I did was add argo-server, Argo's API and UI, and keep both using that same controller. I have both because I want to test, validate and study both tools, so it's important to have the two interfaces.
+
+<Figure src={twoFrontDoors} alt="Two front doors, one controller" caption="Two front doors, one controller" wide />
+
+Kubeflow Trainer and Spark Operator are components I installed to support the pipelines layer (KFP and Argo). Each step of a DAG in KFP or Argo is a pod, and for some workloads a job can't run efficiently in a single pod. That's why I deployed these two components, to scale two sides of my workloads: Trainer for distributed training and Spark Operator for distributed data processing.
+
+MLflow is used as the default registry for my workloads. I decided not to use Kubeflow Hub, which is still in alpha, because I wanted more than a model registry. I also use MLflow to track the metrics of my experiments. Besides that, MLflow is very light to install. It's basically a single pod in my cluster, and it uses the same bucket as the pipeline layer.
+
+Finally, KServe serves as the inference system for my models. After I build the models, compare their metrics and decide which one to deploy, I have the challenge of deploying it in a straightforward way. KServe gives me one way to do that for many serving tools, such as TorchServe, TensorFlow Serving, Triton (for ONNX models) and MLServer. I describe the model in a single resource, pointing to where MLflow saved it, and KServe runs it.
+
+The other components, Redis, SeaweedFS and cert-manager, support the ones above. SeaweedFS is the artifact store for the pipelines (KFP and Argo) and the bucket that Spark, MLflow and KServe also use. cert-manager creates the certificate for KServe's webhook, and Redis is the database for the online feature store (Feast).
+
+## How the homelab is structured
+
+In the homelab, as a platform-as-code solution, I need two things. Stability, I mean, once I deploy it I want things to work well, and I need a way to check that. And reproducibility, that's why everything is versioned and why I have the same process to deploy each component. The homelab has five parts:
+
+1. `versions.env`: a file where I keep the versions of all components that can be installed, each one next to the link where it came from.
+2. `manifests/`: where the manifests to install each component live. These are the exact YAML files that go to the cluster.
+3. The scripts of each component: `render.sh`, `install.sh`, `verify.sh` and `uninstall.sh`. Every component has the same files, so installing Redis or KServe works the same way.
+4. `profiles/`: one small file per cluster, with its name, its ports and the list of components it installs.
+5. `hl`: the command that runs everything, like `./hl -p homelab up`.
+
+This is how the repo is organized, with one component opened:
+
+```text
+homelab/
+├── hl
+├── versions.env
+├── profiles/
+├── cluster/
+├── components/
+│   ├── kfp/
+│   ├── redis/
+│   │   ├── render.sh
+│   │   ├── manifests/
+│   │   ├── install.sh
+│   │   ├── verify.sh
+│   │   └── uninstall.sh
+│   └── ...
+├── images/
+└── tests/
+```
+
+And this is what `versions.env` looks like:
+
+```bash
+# https://github.com/kubeflow/pipelines/tree/2.18.0/manifests/kustomize
+KFP_VERSION="2.18.0"
+# https://github.com/kubeflow/trainer/tree/v2.3.0/manifests/overlays
+TRAINER_VERSION="v2.3.0"
+# https://pypi.org/project/mlflow-skinny/3.17.2/
+MLFLOW_SKINNY_VERSION="3.17.2"
+```
+
+The main rule I follow is render, commit, apply. I don't apply manifests straight from the internet, and Helm never runs in the cluster. `render.sh` takes the upstream manifests (or renders the Helm chart) at the pinned version, and I commit the result. The cluster only receives what is committed, so the git diff shows exactly what will change.
+
+The other half is `install.sh`. It applies the committed YAML in order, with server-side apply. First goes the cluster-scoped part, like namespaces, CRDs and ClusterRoles. Then it waits until each CRD is established, because the cluster can't accept an object of a type it doesn't know yet, and only after that it applies the rest. Secrets are never in the repo. `install.sh` creates them in the cluster, like a random key for the KFP UI, and keeps them if they already exist. In the end it waits until the component is ready, and it can run again without changing anything.
+
+For stability, `verify.sh` checks each component after it's installed, and it also checks what must be refused. For example, a pod in the `default` namespace must not reach Redis. Some components also have a `requires` file. Trainer, for example, needs KFP or Argo in the same profile, and `up` refuses a profile that breaks it.
+
+A change goes like this: I change a version in `versions.env`, render, and read the diff. Then I run `up` on the `test` profile, which is a second cluster on other ports. After that, I run `diff` against the real cluster to see what it would get, and only then I run `up` on it.
+
+<Figure src={pinToProof} alt="From a pin to a proof: versions.env, render.sh, manifests/, install.sh, verify.sh" caption="From a pin to a proof" wide />
+
+## Living on one machine
+
+My server is an old machine, a 2019 MacBook Pro with an i9 and 64 GB of RAM. I removed macOS and installed Ubuntu Server (you can find more details about how I did that in [this public repo](https://github.com/pedrospinosa/t2-mac-ubuntu-server)).
+
+I decided to use kind to emulate nodes, and I have a control plane and a worker. The control plane runs Kubernetes itself, like the API server and the scheduler, and the worker is where my workloads run, so they don't compete with the API server.
+
+Next to the cluster there's a local registry at `localhost:5001`, where the pipelines' images go. It survives when the cluster is deleted.
+
+Since it's a homelab, the infrastructure is not as resilient as a VPS. The power can go out, the Wi-Fi can disconnect, and anything that affects the machine also affects the cluster.
+
+One example: after a reboot, Docker restarts the kind nodes in any order, so a node can come back with the address of another one. Once, two clusters swapped addresses and KFP stopped answering. That's why I have `hl recover`, which runs at boot. It puts each node back on its address and waits until every pod is Ready.
+
+<Figure src={powerCut} alt="What happens after a power cut" caption="What happens after a power cut" wide />
+
+The disk was a surprise too. kind turns off the kubelet's image garbage collection, so every image a node ever pulled stays there. At some point, four clusters were holding 230 GB of images, and about 85% of them were not used by any container. Now the image GC is back on inside the nodes, and for the images outside the cluster I have `./hl prune` for the host's Docker and `./hl registry-gc` for the registry, plus a timer that runs the prune every week. That's fine for me, since the homelab is for testing purposes, and I don't need to keep old images.
+
+<Figure src={disk} alt="Three places fill the disk" caption="Three places fill the disk" wide />
+
+## How I know it works
+
+Building the homelab once is not the hard part. What I wanted was to know that it still works, and that I can build it again from zero.
+
+The first check is `./hl -p homelab verify --smoke`. It checks each component, and it also runs something small and real on them, like a workflow, a Spark job, a training job and a model served by KServe. But a check that never fails doesn't prove much, so there's also a negative test. It breaks the cluster on purpose: it scales a deployment to zero and deletes a RoleBinding, a NodePort and a Secret. `verify` must report FAIL for each one, and then `up` puts everything back. A second `up` changes nothing, and `diff` exits with 0, so the cluster is exactly what the repo says.
+
+The profiles help a lot here. `homelab` is the real cluster, `test` is a copy on other ports, `kfp` and `argo` have only one of the two engines, and `ci` is what fits on a GitHub runner.
+
+<Figure src={profiles} alt="Five profiles" caption="Five profiles" wide />
+
+Every week, GitHub Actions builds the `ci` profile on a hosted runner. The runner can't hold the whole cluster, so each job takes one or both engines plus at most one component. This run caught a real bug. To pin the node addresses, Docker needs a network created with a declared subnet. The runner's Docker enforces that and my server's Docker doesn't, so the first `up` broke on any new machine. All four jobs failed, and I didn't notice it for a week. Now a failed run opens an issue.
+
+The final test was to delete everything the homelab had put on the server: the cluster I had used from the start, the registry and its data, the images, the build cache, the tools and every checkout. Then a fresh AI coding agent, with no history of the project, rebuilt it following only the README. `doctor`, `up` and `verify --smoke` passed on the first run.
+
+## What I left out
+
+For a while, the homelab was a much bigger project. I built a second platform next to this one, a multi-user one, with Istio, Dex with GitHub login, Kubeflow's dashboard and Profiles, and KFP in multi-user mode. That was fourteen more components.
+
+But it didn't follow the rules of the repo. Three of its inputs lived outside git, and two of them were lost from the server. And a hosted runner couldn't hold enough of it to prove a rebuild. So I dropped it. It's still in the repo, at the git tag `multi-user-final`.
+
+Knative stayed out too. KServe runs in Standard mode, where a model is just a Deployment and a Service. The default mode, Serverless, needs Knative, which requests about 1.05 CPU just so models can scale to zero, and a single-user server doesn't need that. Standard mode idles at a few millicores.
+
+And security stops at my home network. KFP uses its default credentials, Redis has no password, argo-server speaks plain HTTP with short-lived tokens, and the registry is open. Don't put any of this on the internet.
+
+## What broke along the way
+
+A big part of what I learned came from things that broke. Some of them:
+
+KFP 2.18 gives every Argo template a default retry strategy with `retryPolicy: OnError`. With that, a step that exits with an error code is never retried, whatever retry count the pipeline asks for. I removed that default, and a smoke test now runs a step that fails once and must pass on its retry.
+
+This is one of the few places where I change an upstream manifest, and the patch looks like this:
+
+```yaml
+- target:
+    kind: ConfigMap
+    name: workflow-controller-configmap
+  patch: |-
+    - op: test
+      path: /data/workflowDefaults
+      value: |
+        spec:
+          ttlStrategy: ...
+          templateDefaults:
+            retryStrategy:
+              limit: '2'
+              retryPolicy: OnError
+    - op: replace
+      path: /data/workflowDefaults
+      value: |
+        spec:
+          ttlStrategy: ...
+```
+
+The `replace` puts back the same value without the retry default. The `test` before it checks that upstream's value is still exactly the one I expect. If a new KFP version changes it, the render fails, and I see it before anything reaches the cluster.
+
+The SeaweedFS that came with KFP 2.16 broke every Spark write. After Spark wrote a directory marker, SeaweedFS answered as if the directory were a file, and the final rename of the job failed. A later SeaweedFS (4.51) fixed it. In the same KFP version, `metadata-writer` was found spinning at a full CPU core on the server after 71 days up. KFP 2.16.1 fixed that one.
+
+MLflow 3 checks the `Host` and `Origin` headers. Out of the box, this blocked writes from its own UI when I opened it from another machine.
+
+KServe's storage initializer needs list permission on the whole bucket, even when the model sits in one folder. And MLServer reports Ready before its model has loaded, so a pod could take traffic while every request failed.
+
+Trainer's default runtime retries a crashed job for about 6.5 minutes, and then deletes the pods, logs included. If you want to see why it failed, you need to get the logs before that.
+
+Because of things like these, the homelab now checks upstream behavior when it renders or verifies a component. If a new version changes one of these behaviors, the check fails, and I find out on the test cluster before it reaches the real one. Most of these problems would be hard to find without a real cluster to run things on, and that was the whole point of building it.
+
+## Next
+
+Now that the homelab works, the next step is to use it. In the next article, I will build a music recommendation system end to end on this platform, from the data to the served model.
