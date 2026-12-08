@@ -6,13 +6,11 @@ interface Props {
   src: ImageMetadata;
   alt: string;
   caption?: string;
-  /** Let a wide diagram break out of the text column on large screens. */
-  wide?: boolean;
 }
 
-const { src, alt, caption, wide = false } = Astro.props;
+const { src, alt, caption } = Astro.props;
 ---
-<figure class:list={{ wide }}>
+<figure>
   <a class="frame" href={src.src} title="Open full size">
     <Image src={src} alt={alt} widths={[760, 1200, 1600]} sizes="(min-width: 1000px) 1000px, 100vw" />
   </a>

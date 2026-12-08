@@ -52,15 +52,19 @@
 .prose table { width: 100%; border-collapse: collapse; font-size: 16px; }
 .prose th, .prose td { padding: 8px 12px; border-bottom: 1px solid var(--ds-border); text-align: left; }
 
-/* Figures are light-background diagrams: they keep a white card in dark mode too. */
-.prose figure { margin-inline: 0; margin-top: 2em; margin-bottom: 2em; }
+/* Figures are light-background diagrams with their own margins: a white card with no padding
+   keeps them readable in dark mode. All figures share one width, a little wider than the text. */
+.prose figure {
+  margin-top: 2em;
+  margin-bottom: 2em;
+  margin-inline: clamp(-80px, calc((760px - 100cqi) / 2), 0px);
+}
 .prose figure .frame {
   display: block;
-  padding: 12px;
-  border-radius: 14px;
+  overflow: hidden;
+  border-radius: 12px;
   background: #fff;
   border: 1px solid var(--ds-border);
 }
-.prose figure img { display: block; width: 100%; border-radius: 6px; }
+.prose figure img { display: block; width: 100%; height: auto; border-radius: 0; }
 .prose figcaption { margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--ds-fg-muted); text-align: center; }
-.prose figure.wide { margin-inline: clamp(-120px, -8cqi, 0px); }

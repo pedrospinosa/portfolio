@@ -36,7 +36,7 @@ The homelab was built with these components:
 
 The first ones, Kubeflow Pipelines and Argo Workflows, are the layer that executes my DAG workloads. Kubeflow Pipelines already runs on Argo's controller, so what I did was add argo-server, Argo's API and UI, and keep both using that same controller. I have both because I want to test, validate and study both tools, so it's important to have the two interfaces.
 
-<Figure src={twoFrontDoors} alt="Two front doors, one controller" caption="Two front doors, one controller" wide />
+<Figure src={twoFrontDoors} alt="Two front doors, one controller" caption="Two front doors, one controller" />
 
 Kubeflow Trainer and Spark Operator are components I installed to support the pipelines layer (KFP and Argo). Each step of a DAG in KFP or Argo is a pod, and for some workloads a job can't run efficiently in a single pod. That's why I deployed these two components, to scale two sides of my workloads: Trainer for distributed training and Spark Operator for distributed data processing.
 
@@ -96,7 +96,7 @@ For stability, `verify.sh` checks each component after it's installed, and it al
 
 A change goes like this: I change a version in `versions.env`, render, and read the diff. Then I run `up` on the `test` profile, which is a second cluster on other ports. After that, I run `diff` against the real cluster to see what it would get, and only then I run `up` on it.
 
-<Figure src={pinToProof} alt="From a pin to a proof: versions.env, render.sh, manifests/, install.sh, verify.sh" caption="From a pin to a proof" wide />
+<Figure src={pinToProof} alt="From a pin to a proof: versions.env, render.sh, manifests/, install.sh, verify.sh" caption="From a pin to a proof" />
 
 ## Living on one machine
 
@@ -110,11 +110,11 @@ Since it's a homelab, the infrastructure is not as resilient as a VPS. The power
 
 One example: after a reboot, Docker restarts the kind nodes in any order, so a node can come back with the address of another one. Once, two clusters swapped addresses and KFP stopped answering. That's why I have `hl recover`, which runs at boot. It puts each node back on its address and waits until every pod is Ready.
 
-<Figure src={powerCut} alt="What happens after a power cut" caption="What happens after a power cut" wide />
+<Figure src={powerCut} alt="What happens after a power cut" caption="What happens after a power cut" />
 
 The disk was a surprise too. kind turns off the kubelet's image garbage collection, so every image a node ever pulled stays there. At some point, four clusters were holding 230 GB of images, and about 85% of them were not used by any container. Now the image GC is back on inside the nodes, and for the images outside the cluster I have `./hl prune` for the host's Docker and `./hl registry-gc` for the registry, plus a timer that runs the prune every week. That's fine for me, since the homelab is for testing purposes, and I don't need to keep old images.
 
-<Figure src={disk} alt="Three places fill the disk" caption="Three places fill the disk" wide />
+<Figure src={disk} alt="Three places fill the disk" caption="Three places fill the disk" />
 
 ## How I know it works
 
@@ -124,7 +124,7 @@ The first check is `./hl -p homelab verify --smoke`. It checks each component, a
 
 The profiles help a lot here. `homelab` is the real cluster, `test` is a copy on other ports, `kfp` and `argo` have only one of the two engines, and `ci` is what fits on a GitHub runner.
 
-<Figure src={profiles} alt="Five profiles" caption="Five profiles" wide />
+<Figure src={profiles} alt="Five profiles" caption="Five profiles" />
 
 Every week, GitHub Actions builds the `ci` profile on a hosted runner. The runner can't hold the whole cluster, so each job takes one or both engines plus at most one component. This run caught a real bug. To pin the node addresses, Docker needs a network created with a declared subnet. The runner's Docker enforces that and my server's Docker doesn't, so the first `up` broke on any new machine. All four jobs failed, and I didn't notice it for a week. Now a failed run opens an issue.
 
