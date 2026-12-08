@@ -127,17 +127,18 @@ certifications:
 
 # Projects
 projects:
-  - name: "AXL Workflows"
-    description: "AXL Workflows (axl) is a lightweight framework for building data and ML workflows with a class-based Python syntax. Build a workflow once, then run it locally or on Argo/Kubeflow."
-    tags: ["Python", "Rust", "Argo Workflows", "Kubeflow", "Kubernetes", "ML", "Data Engineering"]
-    image: "https://raw.githubusercontent.com/pedrospinosa/common-contents/refs/heads/master/logos/axl-logo.png"
+  - name: "Dagship"
+    description: "Write data and ML workflows as Python classes. Dagship compiles them to a portable file and runs them locally, on Kubeflow Pipelines, Argo Workflows or Vertex AI. Build once, ship everywhere."
+    tags: ["Python", "Kubeflow Pipelines", "Argo Workflows", "Vertex AI", "Kubernetes", "ML", "Data Engineering"]
+    pypi: "pypi.org/project/dagship/"
+    image: "/projects/dagship.svg"
     badges:
       - alt: "PyPI version"
-        image: "https://img.shields.io/pypi/v/axl-workflows.svg?labelColor=ffffff&color=116aea&logo=pypi&logoColor=595959"
-        url: "https://pypi.org/project/axl-workflows/"
+        image: "https://img.shields.io/pypi/v/dagship.svg?labelColor=ffffff&color=116aea&logo=pypi&logoColor=595959"
+        url: "https://pypi.org/project/dagship/"
       - alt: "Python versions"
-        image: "https://img.shields.io/pypi/pyversions/axl-workflows.svg?label=python&labelColor=ffffff&color=116aea&logo=python&logoColor=595959"
-        url: "https://pypi.org/project/axl-workflows/"
+        image: "https://img.shields.io/pypi/pyversions/dagship.svg?label=python&labelColor=ffffff&color=116aea&logo=python&logoColor=595959"
+        url: "https://pypi.org/project/dagship/"
     info-tags:
       - value: "OSS"
         color: "info"
