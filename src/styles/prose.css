@@ -53,12 +53,8 @@
 .prose th, .prose td { padding: 8px 12px; border-bottom: 1px solid var(--ds-border); text-align: left; }
 
 /* Figures are light-background diagrams with their own margins: a white card with no padding
-   keeps them readable in dark mode. All figures share one width, a little wider than the text. */
-.prose figure {
-  margin-top: 2em;
-  margin-bottom: 2em;
-  margin-inline: clamp(-80px, calc((760px - 100cqi) / 2), 0px);
-}
+   keeps them readable in dark mode. They line up with the text column; click opens full size. */
+.prose figure { margin: 2em 0; }
 .prose figure .frame {
   display: block;
   overflow: hidden;
