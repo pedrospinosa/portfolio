@@ -1,4 +1,5 @@
-/* The raw palette and font names, copied from the dagship website (src/styles/tokens.css).
+/* The raw palette and font names. The palette is copied from the dagship website (src/styles/tokens.css);
+   headings use General Sans, loaded from the Fontshare CDN in Base.astro.
    Colours only, no meaning. */
 :root {
   --ds-blue-50: #EEF4FE;
@@ -40,7 +41,7 @@
   --ds-pink-300: #F7A8C8;
   --ds-violet-300: #C9A8FF;
 
-  --ds-font-heading: 'Space Grotesk Variable', Inter, system-ui, sans-serif;
+  --ds-font-heading: 'General Sans', 'Inter Variable', system-ui, sans-serif;
   --ds-font-body: 'Inter Variable', system-ui, sans-serif;
   --ds-font-mono: 'JetBrains Mono Variable', ui-monospace, Menlo, monospace;
 }

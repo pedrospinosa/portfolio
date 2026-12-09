@@ -1,6 +1,5 @@
 ---
 import '@fontsource-variable/inter';
-import '@fontsource-variable/space-grotesk';
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/tokens.css';
 import '../styles/theme.css';
@@ -46,6 +45,10 @@ const image = new URL(ogImage, Astro.site).href;
     <link rel="icon" href={href(personal.profile)} />
     <link rel="alternate" type="application/rss+xml" title={`${personal.name}: blog`} href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <!-- General Sans is served by the Fontshare CDN: its license does not allow the files in a public repo. -->
+    <link rel="preconnect" href="https://api.fontshare.com" />
+    <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" />
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={personal.name} />
     <meta property="og:title" content={title} />

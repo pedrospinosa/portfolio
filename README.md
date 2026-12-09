@@ -2,7 +2,7 @@
 
 My personal site and blog: [pedrospinosa.dev](https://pedrospinosa.dev). It is built with [Astro](https://astro.build) into static files and served by GitHub Pages.
 
-The look follows the [dagship](https://github.com/dagship-io) website: same fonts (Space Grotesk, Inter, JetBrains Mono), same palette, light and dark from the system setting.
+The look follows the [dagship](https://github.com/dagship-io) website: same palette, light and dark from the system setting. Headings use [General Sans](https://www.fontshare.com/fonts/general-sans), body text Inter and code JetBrains Mono. General Sans loads from the Fontshare CDN because its license does not allow the font files in a public repo.
 
 ## Work on it
 

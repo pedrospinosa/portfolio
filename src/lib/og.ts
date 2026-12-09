@@ -8,9 +8,9 @@ const font = (pkg: string, file: string) =>
   readFileSync(join(process.cwd(), 'node_modules', '@fontsource', pkg, 'files', file));
 
 const fonts = [
-  { name: 'Space Grotesk', data: font('space-grotesk', 'space-grotesk-latin-700-normal.woff'), weight: 700 as const },
   { name: 'Inter', data: font('inter', 'inter-latin-400-normal.woff'), weight: 400 as const },
   { name: 'Inter', data: font('inter', 'inter-latin-500-normal.woff'), weight: 500 as const },
+  { name: 'Inter', data: font('inter', 'inter-latin-700-normal.woff'), weight: 700 as const },
 ];
 
 type Node = { type: string; props: { style?: Record<string, unknown>; children?: unknown } };
@@ -46,7 +46,7 @@ export async function renderOg({ kicker, title, footer }: OgCard): Promise<Uint8
       el('div', { fontSize: 28, fontWeight: 500, color: '#8AB4FF', letterSpacing: 1 }, kicker),
       el(
         'div',
-        { fontFamily: 'Space Grotesk', fontWeight: 700, fontSize: titleSize, lineHeight: 1.1, color: '#FFFFFF' },
+        { fontWeight: 700, letterSpacing: -1, fontSize: titleSize, lineHeight: 1.1, color: '#FFFFFF' },
         title,
       ),
       el('div', { fontSize: 28, color: '#A6AEC7' }, footer),
