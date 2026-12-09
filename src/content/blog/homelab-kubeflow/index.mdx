@@ -13,7 +13,7 @@ import powerCut from './power-cut.png';
 import disk from './disk.png';
 import profiles from './profiles.png';
 
-{/* Draft until github.com/dagship-io/homelab and github.com/pedrospinosa/t2-mac-ubuntu-server are public. */}
+{/* Draft until github.com/pedrospinosa/homelab and github.com/pedrospinosa/t2-mac-ubuntu-server are public. */}
 
 I've worked with Kubeflow for about four years, but I had never deployed it from scratch. Recently, I was very interested in learning more about all the components of Kubeflow, and also putting it into practice and contributing to the Kubeflow and Kubernetes community. I also wanted a place to run personal workloads and test tools that use the platform. I have a good laptop, but it's not enough to handle my personal work and run an entire platform supporting AI/ML workloads. So I decided to turn an old machine into a dedicated server for this platform.
 
@@ -21,7 +21,7 @@ In this article, I will show you how I started from this machine and built an en
 
 ## What I built
 
-During this work, I built a repo called homelab ([see it here](https://github.com/dagship-io/homelab)). It works as platform-as-code, which basically means it holds the state of the homelab as it is deployed today on my home server. I wanted to build it this way so I could deploy it again whenever I need to. Each component can be installed on its own, and the repo has a script to install each one. For the Kubeflow components, I used the public manifests that each project publishes, pinned to a version.
+During this work, I built a repo called homelab ([see it here](https://github.com/pedrospinosa/homelab)). It works as platform-as-code, which basically means it holds the state of the homelab as it is deployed today on my home server. I wanted to build it this way so I could deploy it again whenever I need to. Each component can be installed on its own, and the repo has a script to install each one. For the Kubeflow components, I used the public manifests that each project publishes, pinned to a version.
 
 The homelab is a Kubernetes cluster that uses kind (a tool that runs Kubernetes nodes as Docker containers). Since my homelab runs on a single machine, I need a way to simulate nodes, because it's important to test workloads on the platform with more than one node. That's why I use kind and not k3s or kubeadm.
 
