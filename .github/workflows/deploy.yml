@@ -5,8 +5,9 @@ on:
     branches: [master]
   workflow_dispatch:
 
+# contents: write lets the built-in GITHUB_TOKEN push the gh-pages branch.
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: pages
@@ -27,8 +28,9 @@ jobs:
 
       # Publishes dist/ to the gh-pages branch, which GitHub Pages serves.
       # The cname input writes dist/CNAME so the custom domain survives every deploy.
+      # GITHUB_TOKEN is issued per run, so there is no personal token to expire.
       - uses: peaceiris/actions-gh-pages@v4
         with:
-          github_token: ${{ secrets.GENERAL_GITHUB_PAGES_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./dist
           cname: pedrospinosa.dev
