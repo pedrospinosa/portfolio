@@ -50,6 +50,7 @@ const schema = z.object({
         name: z.string(),
         description: z.string(),
         tags: z.array(z.string()),
+        website: z.string().optional(),
         github: z.string().optional(),
         pypi: z.string().optional(),
         image: z.string().optional(),

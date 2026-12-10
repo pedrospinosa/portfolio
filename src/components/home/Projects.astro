@@ -21,6 +21,7 @@ const { projects } = getPortfolio();
               )}
             </div>
             <div class="links">
+              {p.website && <a href={href(p.website)}>Website</a>}
               {p.github && <a href={href(p.github)}>GitHub</a>}
               {p.pypi && <a href={href(p.pypi)}>PyPI</a>}
             </div>

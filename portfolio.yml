@@ -136,6 +136,7 @@ projects:
   - name: "Dagship"
     description: "Write data and ML workflows as Python classes. Dagship compiles them to a portable file and runs them locally, on Kubeflow Pipelines, Argo Workflows or Vertex AI. Build once, ship everywhere."
     tags: ["Python", "Kubeflow Pipelines", "Argo Workflows", "Vertex AI", "Kubernetes", "ML", "Data Engineering"]
+    website: "dagship.io"
     pypi: "pypi.org/project/dagship/"
     image: "/projects/dagship.svg"
     badges:
