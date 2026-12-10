@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/home/Hero.astro';
+import Experience from '../components/home/Experience.astro';
+import Projects from '../components/home/Projects.astro';
+import Skills from '../components/home/Skills.astro';
+import Education from '../components/home/Education.astro';
+import Contact from '../components/home/Contact.astro';
+import PostList from '../components/PostList.astro';
+import { getPortfolio } from '../lib/portfolio';
+import { getPosts } from '../lib/posts';
+
+const { personal } = getPortfolio();
+const latest = (await getPosts()).slice(0, 3);
+const description = personal.summary.replace(/\s+/g, ' ').trim().slice(0, 160);
+---
+<Base title={`${personal.name} · ${personal.title}`} description={description}>
+  <Hero />
+
+  <section id="about" class="section">
+    <div class="wrap about">
+      <div>
+        <p class="eyebrow">About</p>
+        <h2 class="h2">About me</h2>
+      </div>
+      <p class="lead summary">{personal.summary}</p>
+    </div>
+  </section>
+
+  {latest.length > 0 && (
+    <section id="writing" class="section alt">
+      <div class="wrap">
+        <p class="eyebrow">Blog</p>
+        <div class="row">
+          <h2 class="h2">Latest writing</h2>
+          <a href="/blog/">All posts →</a>
+        </div>
+        <PostList posts={latest} />
+      </div>
+    </section>
+  )}
+
+  <Experience />
+  <Projects />
+  <Skills />
+  <Education />
+  <Contact />
+</Base>
+
+<style>
+  .about { display: grid; grid-template-columns: minmax(200px, 1fr) 2fr; gap: 24px 48px; }
+  .summary { color: var(--ds-fg); }
+  .row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+  .row a { font-weight: 600; white-space: nowrap; }
+  @container (max-width: 720px) {
+    .about { grid-template-columns: 1fr; }
+    .about .h2 { margin-bottom: 0; }
+  }
+</style>

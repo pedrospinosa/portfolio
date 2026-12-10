@@ -5,16 +5,16 @@
 # Personal Information
 personal:
   name: "Pedro Spinosa"
-  title: "ML Engineer @ Nubank | AI Platform | MLOps & Infra"
+  title: "ML Engineer @ Nubank | AI Platform & MLOps | Kubeflow"
   location: "Brazil"
-  summary: |
-    Software Engineer with 3 years of experience in Machine Learning infrastructure and platform
-    engineering, specializing in building SDKs, workflow orchestration tools, and scalable model
-    deployment services. One of the main contributors to Nubank’s internal ML workflow SDK,
-    enabling all DS/ML teams to run training and scoring pipelines on Kubeflow. Experienced in managing
-    large‑scale Kubernetes clusters, serving both real‑time and batch models, and covering the entire ML
-    lifecycle from experimentation to production. Passionate about simplifying ML operations, collaborating
-    with ML engineers and researchers, and creating reliable, testable, and maintainable platform solutions.
+  summary: >
+    I'm an ML Platform engineer with almost 6 years in machine learning engineering, the last 4 in
+    MLOps on an AI Platform team, building the tools data scientists use to train, run and serve
+    models in production. What draws me to platform work is the engineering underneath it: systems
+    that stay reliable and scale, and code that performs. Outside work I'm interested in the
+    open-source ML ecosystem, especially Kubeflow: I build dagship, a Python framework that runs ML
+    workflows on Kubeflow Pipelines and Argo Workflows, and keep a homelab Kubernetes cluster as code
+    to test the Kubeflow tools.
   email: "spinosa.swe@gmail.com"
   linkedin: "www.linkedin.com/in/pedrospinosa"
   github: "github.com/pedrospinosa"
@@ -24,14 +24,15 @@ personal:
 experience:
   - company: "Nubank"
     position: "Machine Learning Engineer"
-    duration: "2 years 11 months"
+    duration: "2 years 3 months"
     location: "São Paulo, São Paulo, Brazil"
-    period: "September 2024 - Present (11 months)"
+    period: "September 2024 - Present"
     achievements:
-      - "Built an integration service that enables third-party model deployment within the current infrastructure, supporting the addition of state-of-the-art LLM models and automating the onboarding workflow for external models"
-      - "Provided ongoing support and enhancements to the current ML development tool, adapting it to meet evolving use cases and optimizing the model training and scoring workflows"
-      - "Developed technical reference materials and documentation for AI infrastructure, conducted tool training for development teams, and maintained ongoing feedback loops with users to continuously improve MLOps solutions"
-      - "One of the main contributors to the internal SDK for authoring and orchestrating Data/ML workflows, enabling all DS/ML teams to design, run, and scale workflows seamlessly on Dagster and Kubeflow"
+      - "Cut the time to launch a Kubeflow experiment from 2.7 min to 3 s (55x) by building a service that takes the user's code and handles every step to run it on Kubeflow"
+      - "Built an integration service that opens the platform's batch inference to third-party models, including LLMs and other external systems, consolidating three ML platforms into one and migrating 150+ models from GCP to AWS"
+      - "Increased runs per active user 2.7x, and users running 100+ experiments a month from 3 to 23, through the experiment orchestration service"
+      - "Enabled services and AI agents to launch ML pipelines programmatically by exposing experiment execution as a server-side API"
+      - "One of the main contributors to the internal SDK that all DS/ML teams use to author and run training and scoring workflows on Kubeflow and Dagster"
 
   - company: "Nubank"
     position: "Junior Machine Learning Engineer"
@@ -39,9 +40,9 @@ experience:
     location: "São Paulo, São Paulo, Brazil"
     period: "January 2024 - August 2024"
     achievements:
-      - "Implemented a lifecycle process for Python versions, enabling reliability of models and libraries, along with updating all AI platform libraries to comply with updated Python range versions"
-      - "Led performance optimization initiatives, achieving significant latency reductions in model inference, enabling multi-parallelism and scoring in batch"
-      - "Enhancing our model development tool to better align with user experience requirements, while also strengthening foundational processes to improve the overall development experience—particularly for new users entering the system"
+      - "Led inference performance work that cut model latency by adding multi-process parallelism and batch scoring"
+      - "Kept production models reliable across Python upgrades by defining a version lifecycle for the AI Platform and migrating all platform libraries to the supported range"
+      - "Redesigned the onboarding path of the model development tool for new users"
 
   - company: "Nubank"
     position: "Machine Learning Engineering Intern"
@@ -49,9 +50,9 @@ experience:
     location: "São Paulo, São Paulo, Brazil"
     period: "September 2022 - December 2023"
     achievements:
-      - "Developed standardized containerization patterns for ML model deployment, improving resource utilization"
-      - "Built foundational REST API endpoints for model serving, streamlining deployment workflows"
-      - "Contributed to team knowledge sharing, enhancing documentation and best practices in ML infrastructure"
+      - "Defined standard container patterns for ML model deployment, improving resource utilization"
+      - "Built REST endpoints for model serving that standardized the deployment workflow"
+      - "Wrote documentation and best practices for the team's ML infrastructure"
 
   - company: "Insight Data Science Lab"
     position: "Machine Learning Researcher"
@@ -59,9 +60,9 @@ experience:
     location: "Fortaleza, Ceará, Brazil"
     period: "May 2021 - August 2022"
     achievements:
-      - "Developed an application that utilizes Named Entity Recognition to identify and highlight entities within a text‑based bulletin. To achieve this, the API utilizes two libraries/frameworks for building base models: SpaCy and Keras"
-      - "Developed an ML operation tool implemented as a class enabling parallel or queued machine learning model training, resulting in a productivity increase of at least 50% by utilizing background threads"
-      - "Created a testable and reliable monitoring class using WebSockets, providing real‑time updates on machine learning model training progress and performance during each epoch for improved ML operations visibility"
+      - "Raised team training throughput by at least 50% by building a tool that runs model training in parallel or queued in the background"
+      - "Built an NER service (spaCy, Keras) that identifies and highlights entities in text bulletins"
+      - "Built real-time training monitoring over WebSockets, streaming per-epoch progress and metrics"
 
 # Education
 education:
@@ -80,6 +81,7 @@ skills:
       - "Machine Learning"
       - "Kubeflow"
       - "Dagster"
+      - "Argo Workflows"
 
   - category: "DevOps"
     priority: 1
@@ -89,16 +91,20 @@ skills:
       - "Containerization"
       - "Kubernetes"
       - "CI/CD"
+      - "Platform Engineering"
 
   - category: "Cloud"
     priority: 2
     values:
       - "AWS"
+      - "GCP"
 
   - category: "Backend"
     values:
       - "FastAPI"
       - "REST APIs"
+      - "Kafka"
+      - "Datomic"
 
   - category: "Programming"
     values:
@@ -127,19 +133,29 @@ certifications:
 
 # Projects
 projects:
-  - name: "AXL Workflows"
-    description: "AXL Workflows (axl) is a lightweight framework for building data and ML workflows with a class-based Python syntax. Build a workflow once, then run it locally or on Argo/Kubeflow."
-    tags: ["Python", "Rust", "Argo Workflows", "Kubeflow", "Kubernetes", "ML", "Data Engineering"]
-    image: "https://raw.githubusercontent.com/pedrospinosa/common-contents/refs/heads/master/logos/axl-logo.png"
+  - name: "Dagship"
+    description: "Write data and ML workflows as Python classes. Dagship compiles them to a portable file and runs them locally, on Kubeflow Pipelines, Argo Workflows or Vertex AI. Build once, ship everywhere."
+    tags: ["Python", "Kubeflow Pipelines", "Argo Workflows", "Vertex AI", "Kubernetes", "ML", "Data Engineering"]
+    website: "dagship.io"
+    pypi: "pypi.org/project/dagship/"
+    image: "/projects/dagship.svg"
     badges:
       - alt: "PyPI version"
-        image: "https://img.shields.io/pypi/v/axl-workflows.svg?labelColor=ffffff&color=116aea&logo=pypi&logoColor=595959"
-        url: "https://pypi.org/project/axl-workflows/"
+        image: "https://img.shields.io/pypi/v/dagship.svg?labelColor=ffffff&color=116aea&logo=pypi&logoColor=595959"
+        url: "https://pypi.org/project/dagship/"
       - alt: "Python versions"
-        image: "https://img.shields.io/pypi/pyversions/axl-workflows.svg?label=python&labelColor=ffffff&color=116aea&logo=python&logoColor=595959"
-        url: "https://pypi.org/project/axl-workflows/"
+        image: "https://img.shields.io/pypi/pyversions/dagship.svg?label=python&labelColor=ffffff&color=116aea&logo=python&logoColor=595959"
+        url: "https://pypi.org/project/dagship/"
     info-tags:
       - value: "OSS"
         color: "info"
       - value: "WIP"
         color: "warn"
+
+  - name: "Kubeflow homelab"
+    description: "A Kubernetes cluster for testing the Kubeflow ecosystem, installed and verified from git: Kubeflow Pipelines and Argo Workflows sharing one controller and one S3 store, plus Kubeflow Trainer, Spark Operator, KServe and MLflow. Every component is pinned by checksum, checked by about 200 automated tests, and rebuilt from scratch by CI every week."
+    tags: ["Kubernetes", "Kubeflow", "Argo Workflows", "KServe", "MLflow", "Spark Operator"]
+    github: "github.com/pedrospinosa/homelab"
+    info-tags:
+      - value: "OSS"
+        color: "info"

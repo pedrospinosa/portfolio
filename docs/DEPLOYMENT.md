@@ -34,10 +34,10 @@ This secret is required for the GitHub Pages deployment workflow.
 
 The deployment process:
 
-1. **Quality Gates**: PR workflow runs all checks (tests, linting, type checking, security)
-2. **Deployment Trigger**: If all checks pass, deploy workflow automatically triggers
-3. **Build**: FastAPI app runs and generates static HTML
-4. **Deploy**: Content is deployed to GitHub Pages
+1. **Pull requests**: `.github/workflows/check.yml` runs `astro check`, the production build and a build with drafts
+2. **Trigger**: every push to `master` (or a manual run) starts `.github/workflows/deploy.yml`
+3. **Build**: `npm run build` writes the static site to `dist/`; drafts are left out
+4. **Deploy**: `peaceiris/actions-gh-pages` pushes `dist/` to the `gh-pages` branch, which GitHub Pages serves
 
 ### Manual Deployment
 
@@ -45,7 +45,7 @@ You can also trigger deployment manually:
 
 1. Go to your repository on GitHub
 2. Click Actions tab
-3. Select "Deploy Portfolio to GitHub Pages" workflow
+3. Select the "Deploy" workflow
 4. Click "Run workflow" → "Run workflow"
 
 ### Troubleshooting

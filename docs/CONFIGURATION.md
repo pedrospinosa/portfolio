@@ -4,7 +4,7 @@ This guide explains how to configure your portfolio using the `portfolio.yml` fi
 
 ## Portfolio.yml Configuration
 
-The `portfolio.yml` file contains all your portfolio data in YAML format. This file is loaded by the FastAPI application and rendered on your portfolio website.
+The `portfolio.yml` file contains all your portfolio data in YAML format. At build time Astro reads it (`src/lib/portfolio.ts`), checks it against a schema, and renders it on the home page. A file that does not match the schema fails the build with the field that is wrong.
 
 ### File Location
 
@@ -46,8 +46,9 @@ education:
     location: "Location"
 
 skills:
-  - name: "Skill Name"
-    category: "Category"
+  - category: "Category"
+    priority: 0          # optional, lower shows first
+    values: ["Skill A", "Skill B"]
 
 certifications:
   - name: "Certification Name"
@@ -173,23 +174,23 @@ See the current `portfolio.yml` file in the project root for a complete example.
 
 After updating `portfolio.yml`:
 
-1. **Run locally:** `uv run dev` to test your changes
-2. **Check validation:** The application will show errors if configuration is invalid
-3. **Preview:** Visit `http://localhost:8000` to see your portfolio
+1. **Run locally:** `npm run dev` to test your changes
+2. **Check validation:** the dev server and `npm run build` show the field that is invalid
+3. **Preview:** visit `http://localhost:4321` to see your portfolio
 
 ## Deployment
 
 Once your configuration is complete:
 
 1. Commit your changes: `git add portfolio.yml && git commit -m "Update portfolio data"`
-2. Push to main branch: `git push origin main`
+2. Push to the default branch: `git push origin master`
 3. The CI/CD pipeline will automatically deploy your updated portfolio
 
 ## Support
 
 If you encounter issues with your configuration:
 
-1. Check the validation errors in the application logs
+1. Check the validation errors in the build output
 2. Verify YAML syntax using an online YAML validator
 3. Compare with the example configuration in the project
 4. Check the [main README](../README.md) for additional setup instructions

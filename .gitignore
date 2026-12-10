@@ -1,9 +1,7 @@
-# Python
-__pycache__/
-*.pyc
-
-# Virtual environment
-.venv/
-
-# OS
+node_modules/
+dist/
+.astro/
+.env
+.env.*
 .DS_Store
+dist-drafts/

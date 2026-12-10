@@ -1,0 +1,148 @@
+---
+import { getPortfolio } from '../../lib/portfolio';
+
+const VISIBLE = 2;
+const MONTHS: Record<string, string> = {
+  january: 'Jan', february: 'Feb', march: 'Mar', april: 'Apr', may: 'May', june: 'Jun',
+  july: 'Jul', august: 'Aug', september: 'Sep', october: 'Oct', november: 'Nov', december: 'Dec',
+};
+
+/** "September 2024 - Present (11 months)" -> "Sep 2024 – Present" */
+const shortPeriod = (period: string) =>
+  period
+    .replace(/\s*\(.*?\)\s*/g, '')
+    .replace(/[A-Za-z]+/g, (w) => MONTHS[w.toLowerCase()] ?? w)
+    .replace(/\s*-\s*/, ' – ');
+
+// Listed newest first: a role is a promotion when the next (older) one is at the same company.
+const roles = getPortfolio().experience.map((role, i, all) => ({
+  ...role,
+  when: shortPeriod(role.period),
+  promoted: all[i + 1]?.company === role.company,
+}));
+---
+<section id="experience" class="section alt">
+  <div class="wrap">
+    <p class="eyebrow">Experience</p>
+    <h2 class="h2">Where I've worked</h2>
+    <ol class="timeline">
+      {roles.map((r) => (
+        <li class:list={['role', { joined: r.promoted }]}>
+          <p class="when mono">{r.when}</p>
+          <span class="dot" aria-hidden="true"></span>
+          <div class="body">
+            <div class="title">
+              <h3 class="h3">{r.position}</h3>
+              {r.promoted && <span class="badge">Promoted</span>}
+            </div>
+            <p class="org"><span class="company">{r.company}</span> · {r.location}</p>
+            <ul class="achievements">
+              {r.achievements.slice(0, VISIBLE).map((a) => <li>{a}</li>)}
+            </ul>
+            {r.achievements.length > VISIBLE && (
+              <details>
+                <summary>＋{r.achievements.length - VISIBLE} more</summary>
+                <ul class="achievements">
+                  {r.achievements.slice(VISIBLE).map((a) => <li>{a}</li>)}
+                </ul>
+              </details>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .timeline { list-style: none; margin: 0; padding: 0; }
+  .role {
+    --dot: 14px;
+    --when: 172px; /* the longest period, 'Sep 2022 – Dec 2023', is 19 mono chars (~148px at 13px) plus 16px padding */
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--when) 40px 1fr;
+    padding-bottom: 36px;
+  }
+  .role:last-child { padding-bottom: 0; }
+
+  /* The line runs from each dot down to the next one; accent while the company stays the same. */
+  .role::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--when) + 20px - 1px);
+    top: 10px;
+    bottom: -10px;
+    width: 2px;
+    background: var(--ds-border);
+  }
+  .role.joined::before { background: var(--ds-accent); }
+  .role:last-child::before { display: none; }
+
+  .when {
+    margin: 2px 0 0;
+    padding-right: 16px;
+    text-align: right;
+    font-size: 13px;
+    color: var(--ds-fg-muted);
+    white-space: nowrap;
+  }
+  .dot {
+    position: relative;
+    justify-self: center;
+    margin-top: 5px;
+    width: var(--dot);
+    height: var(--dot);
+    border-radius: 50%;
+    background: var(--ds-bg);
+    border: 3px solid var(--ds-accent);
+    transition: background .15s, transform .15s;
+  }
+  .role:hover .dot { background: var(--ds-accent); transform: scale(1.15); }
+
+  .body {
+    min-width: 0;
+    margin-top: -8px;
+    padding: 8px 16px 12px;
+    border-radius: 12px;
+    transition: background .15s;
+  }
+  .role:hover .body { background: var(--ds-bg); }
+  .title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .badge {
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--ds-accent-soft);
+    color: var(--ds-link);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .org { margin: 4px 0 0; font-size: 14px; color: var(--ds-fg-muted); }
+  .company { color: var(--ds-link); font-weight: 600; }
+
+  .achievements { margin: 10px 0 0; padding-left: 18px; line-height: 1.6; max-width: 72ch; }
+  .achievements li + li { margin-top: 6px; }
+  .achievements li::marker { color: var(--ds-accent); }
+  details .achievements { margin-top: 6px; }
+  summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    margin-top: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ds-link);
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  details[open] summary { display: none; }
+
+  @container (max-width: 720px) {
+    .role { grid-template-columns: 28px 1fr; grid-template-rows: auto auto; }
+    .role::before { left: 13px; }
+    .dot { grid-column: 1; grid-row: 1; }
+    .when { grid-column: 2; grid-row: 1; text-align: left; padding: 0 16px; margin-top: 3px; }
+    .body { grid-column: 2; grid-row: 2; margin-top: 4px; }
+  }
+</style>

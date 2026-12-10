@@ -1,0 +1,31 @@
+---
+import { getPortfolio, href } from '../lib/portfolio';
+
+const { personal } = getPortfolio();
+const year = new Date().getFullYear();
+---
+<footer>
+  <div class="wrap row">
+    <span>© {year} {personal.name}</span>
+    <div class="links">
+      <a href={href(personal.github)} rel="me">GitHub</a>
+      <a href={href(personal.linkedin)} rel="me">LinkedIn</a>
+      <a href="/rss.xml">RSS</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  footer { border-top: 1px solid var(--ds-border); font-size: 14px; color: var(--ds-fg-muted); }
+  .row {
+    padding-block: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 24px;
+  }
+  .links { display: flex; gap: 4px 20px; }
+  a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ds-fg-muted); }
+  a:hover { color: var(--ds-fg); }
+</style>

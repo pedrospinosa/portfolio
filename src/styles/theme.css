@@ -1,0 +1,67 @@
+/* What each colour means, for light and dark. Components use only these names. */
+:root {
+  color-scheme: light dark;
+
+  --ds-bg: var(--ds-white);
+  --ds-surface: var(--ds-gray-50);
+  --ds-surface-2: var(--ds-gray-100);
+  --ds-border: var(--ds-gray-200);
+  --ds-fg: var(--ds-gray-900);
+  --ds-fg-muted: var(--ds-gray-600);
+  --ds-link: var(--ds-blue-700);
+  --ds-accent: var(--ds-blue-600);
+  --ds-accent-soft: var(--ds-blue-50);
+  --ds-button: var(--ds-blue-600);
+  --ds-button-hover: var(--ds-blue-700);
+  --ds-on-accent: var(--ds-white);
+  --ds-ink: var(--ds-navy-900);
+  --ds-headline-2: var(--ds-blue-600);
+  --ds-wire-muted: var(--ds-gray-400);
+  --ds-shadow: 0 2px 14px rgba(20, 28, 70, .07);
+  --ds-logo-tile: var(--ds-white);
+  --ds-logo-tile-border: var(--ds-gray-200);
+  --ds-logo-tile-fg: var(--ds-gray-900);
+
+  --code-bg: var(--ds-night-800);
+  --code-card: var(--ds-night-700);
+  --code-bd: var(--ds-night-450);
+  --code-fg: var(--ds-night-100);
+  --code-muted: var(--ds-gray-400);
+  --code-heading: var(--ds-white);
+  --code-ghost-border: var(--ds-night-400);
+  --code-ghost-hover: rgba(255, 255, 255, .08);
+
+  --astro-code-background: transparent;
+  --astro-code-foreground: var(--code-fg);
+  --astro-code-token-keyword: var(--ds-blue-300);
+  --astro-code-token-string: var(--ds-mint-300);
+  --astro-code-token-string-expression: var(--ds-mint-300);
+  --astro-code-token-comment: var(--ds-gray-400);
+  --astro-code-token-function: var(--ds-amber-300);
+  --astro-code-token-constant: var(--ds-pink-300);
+  --astro-code-token-parameter: var(--code-fg);
+  --astro-code-token-punctuation: var(--code-fg);
+  --astro-code-token-link: var(--ds-violet-300);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ds-bg: var(--ds-night-900);
+    --ds-surface: var(--ds-night-750);
+    --ds-surface-2: var(--ds-night-600);
+    --ds-border: var(--ds-night-500);
+    --ds-fg: var(--ds-night-50);
+    --ds-fg-muted: var(--ds-night-200);
+    --ds-link: var(--ds-blue-300);
+    --ds-accent: var(--ds-blue-500);
+    --ds-accent-soft: var(--ds-night-650);
+    --ds-ink: var(--ds-night-50);
+    --ds-headline-2: var(--ds-blue-300);
+    --ds-wire-muted: var(--ds-night-300);
+    --ds-shadow: none;
+
+    --code-bg: var(--ds-night-950);
+    --code-card: var(--ds-night-850);
+    --code-bd: var(--ds-night-550);
+  }
+}

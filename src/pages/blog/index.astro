@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { getPortfolio } from '../../lib/portfolio';
+import { getPosts } from '../../lib/posts';
+
+const { personal } = getPortfolio();
+const posts = await getPosts();
+---
+<Base
+  title={`Blog · ${personal.name}`}
+  description="Notes on ML platforms, Kubeflow, Kubernetes and the things I build at home."
+>
+  <section class="section">
+    <div class="wrap narrow">
+      <p class="eyebrow">Blog</p>
+      <h1 class="h1">Writing</h1>
+      <p class="lead intro">
+        Notes on ML platforms, Kubeflow, Kubernetes and the things I build at home.
+        Follow along with <a href="/rss.xml">RSS</a>.
+      </p>
+      {posts.length > 0 ? <PostList posts={posts} /> : <p class="muted">No posts yet. The first one is on its way.</p>}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .narrow { max-width: 820px; }
+  .intro { margin: 16px 0 40px; }
+</style>

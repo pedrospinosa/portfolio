@@ -1,0 +1,18 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  caption?: string;
+}
+
+const { src, alt, caption } = Astro.props;
+---
+<figure>
+  <a class="frame" href={src.src} title="Open full size">
+    <Image src={src} alt={alt} widths={[760, 1200, 1600]} sizes="(min-width: 1000px) 1000px, 100vw" />
+  </a>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

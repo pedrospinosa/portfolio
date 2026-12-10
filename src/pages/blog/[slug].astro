@@ -1,0 +1,92 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getPortfolio, href } from '../../lib/portfolio';
+import { formatDate, getPosts, readingMinutes, type Post } from '../../lib/posts';
+import '../../styles/prose.css';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props as { post: Post };
+const { data } = post;
+const { Content } = await render(post);
+const { personal } = getPortfolio();
+---
+<Base
+  title={`${data.title} · ${personal.name}`}
+  description={data.description}
+  ogImage={`/og/${post.id}.png`}
+  ogType="article"
+  noindex={data.draft}
+  publishedTime={data.pubDate}
+  modifiedTime={data.updatedDate}
+>
+  <article class="wrap post">
+    {data.draft && <p class="draft-banner">Draft: not listed or published in the production build.</p>}
+    <header class="post-head">
+      <p class="eyebrow"><a href="/blog/">← Blog</a></p>
+      <h1 class="h1">{data.title}</h1>
+      <p class="lead">{data.description}</p>
+      <p class="meta mono">
+        <span>{personal.name}</span>
+        <span aria-hidden="true">·</span>
+        <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
+        {data.updatedDate && (
+          <span>(updated <time datetime={data.updatedDate.toISOString()}>{formatDate(data.updatedDate)}</time>)</span>
+        )}
+        <span aria-hidden="true">·</span>
+        <span>{readingMinutes(post)} min read</span>
+      </p>
+      {data.tags.length > 0 && (
+        <ul class="chips">
+          {data.tags.map((t) => <li class="chip accent">{t}</li>)}
+        </ul>
+      )}
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <footer class="post-foot">
+      <img src={href(personal.profile)} alt="" width="56" height="56" />
+      <div>
+        <p class="h3">{personal.name}</p>
+        <p class="muted">
+          Thanks for reading. Questions or corrections: <a href={`mailto:${personal.email}`}>email me</a>
+          or find me on <a href={href(personal.linkedin)}>LinkedIn</a>.
+        </p>
+      </div>
+    </footer>
+  </article>
+</Base>
+
+<style>
+  .post { max-width: 760px; padding-block: clamp(40px, 6cqi, 72px); }
+  .draft-banner {
+    margin: 0 0 24px;
+    padding: 10px 14px;
+    border: 1px dashed var(--ds-wire-muted);
+    border-radius: 10px;
+    font-size: 14px;
+    color: var(--ds-fg-muted);
+  }
+  .post-head { display: grid; gap: 16px; padding-bottom: 32px; margin-bottom: 8px; border-bottom: 1px solid var(--ds-border); }
+  .post-head .eyebrow { margin: 0; }
+  .post-head .eyebrow a { color: inherit; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; font-size: 13px; color: var(--ds-fg-muted); }
+  .post-foot {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 56px;
+    padding-top: 24px;
+    border-top: 1px solid var(--ds-border);
+  }
+  .post-foot img { border-radius: 50%; flex: 0 0 auto; }
+  .post-foot p { margin: 0; }
+  .post-foot .muted { margin-top: 4px; line-height: 1.6; }
+</style>
