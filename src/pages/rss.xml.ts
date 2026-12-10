@@ -13,7 +13,8 @@ export async function GET(context: APIContext) {
     items: posts.map((post) => ({
       title: post.data.title,
       description: post.data.description,
-      pubDate: post.data.pubDate,
+      // Front-matter dates are UTC midnight; noon keeps the same calendar day in readers from UTC-11 to UTC+11.
+      pubDate: new Date(post.data.pubDate.getTime() + 12 * 60 * 60 * 1000),
       categories: post.data.tags,
       link: postUrl(post),
     })),
