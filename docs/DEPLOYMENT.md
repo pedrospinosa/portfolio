@@ -2,33 +2,7 @@
 
 ## GitHub Pages Deployment
 
-This project uses GitHub Actions to automatically deploy to GitHub Pages. The deployment requires a GitHub token for authentication.
-
-### Required Secrets
-
-#### `GENERAL_GITHUB_PAGES_TOKEN`
-
-This secret is required for the GitHub Pages deployment workflow.
-
-**How to create and configure:**
-
-1. **Generate a Personal Access Token:**
-   - Go to GitHub Settings → Developer settings → Personal access tokens → Tokens (classic)
-   - Click "Generate new token (classic)"
-   - Give it a descriptive name (e.g., "Portfolio GitHub Pages Token")
-   - Select scopes:
-     - `repo` (Full control of private repositories)
-     - `workflow` (Update GitHub Action workflows)
-   - Click "Generate token"
-   - **Copy the token immediately** (you won't see it again)
-
-2. **Add the secret to your repository:**
-   - Go to your repository on GitHub
-   - Click Settings → Secrets and variables → Actions
-   - Click "New repository secret"
-   - Name: `GENERAL_GITHUB_PAGES_TOKEN`
-   - Value: Paste the token you copied
-   - Click "Add secret"
+This project uses GitHub Actions to deploy to GitHub Pages. The deploy workflow pushes to the `gh-pages` branch with the built-in `GITHUB_TOKEN`, which GitHub issues for each run, so no personal token or repository secret is needed. The workflow grants it `contents: write`.
 
 ### Deployment Workflow
 
@@ -52,15 +26,9 @@ You can also trigger deployment manually:
 
 **If deployment fails:**
 
-1. Check that `GENERAL_GITHUB_PAGES_TOKEN` is properly configured
-2. Verify the token has the correct permissions
-3. Check the Actions tab for detailed error messages
-4. Ensure all quality checks pass before deployment
-
-**Token Permissions:**
-- The token needs `repo` scope for repository access
-- The token needs `workflow` scope for GitHub Actions
-- The repository needs GitHub Pages enabled in Settings → Pages
+1. Check the Actions tab for the failing step and its log
+2. If the push to `gh-pages` is refused, check that `.github/workflows/deploy.yml` still has `permissions: contents: write`
+3. The repository needs GitHub Pages enabled in Settings → Pages, serving the `gh-pages` branch
 
 ## Custom domain (CNAME)
 
