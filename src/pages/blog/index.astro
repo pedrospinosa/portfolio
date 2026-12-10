@@ -17,7 +17,6 @@ const posts = await getPosts();
       <h1 class="h1">Writing</h1>
       <p class="lead intro">
         Notes on ML platforms, Kubeflow, Kubernetes and the things I build at home.
-        Follow along with <a href="/rss.xml">RSS</a>.
       </p>
       {posts.length > 0 ? <PostList posts={posts} /> : <p class="muted">No posts yet. The first one is on its way.</p>}
     </div>
