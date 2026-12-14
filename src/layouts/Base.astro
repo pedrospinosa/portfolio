@@ -6,7 +6,7 @@ import '../styles/theme.css';
 import '../styles/base.css';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
-import { getPortfolio, href } from '../lib/portfolio';
+import { getPortfolio } from '../lib/portfolio';
 
 interface Props {
   title: string;
@@ -17,6 +17,8 @@ interface Props {
   noindex?: boolean;
   publishedTime?: Date;
   modifiedTime?: Date;
+  /** schema.org data for search engines, written as JSON-LD. */
+  jsonLd?: Record<string, unknown>;
 }
 
 const {
@@ -27,10 +29,13 @@ const {
   noindex = false,
   publishedTime,
   modifiedTime,
+  jsonLd,
 } = Astro.props;
 const { personal } = getPortfolio();
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const image = new URL(ogImage, Astro.site).href;
+// Escape '<' so text in the data can never close the script tag.
+const ld = jsonLd && JSON.stringify(jsonLd).replace(/</g, '\\u003c');
 ---
 <!doctype html>
 <html lang="en">
@@ -42,7 +47,8 @@ const image = new URL(ogImage, Astro.site).href;
     <meta name="author" content={personal.name} />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href={href(personal.profile)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="alternate" type="application/rss+xml" title={`${personal.name}: blog`} href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <!-- General Sans is served by the Fontshare CDN: its license does not allow the files in a public repo. -->
@@ -63,6 +69,7 @@ const image = new URL(ogImage, Astro.site).href;
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={image} />
+    {ld && <script type="application/ld+json" set:html={ld} />}
     <slot name="head" />
   </head>
   <body>

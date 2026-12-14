@@ -95,3 +95,16 @@ const portfolio: Portfolio = { ...data, skills: sortSkillGroups(data.skills) };
 export function getPortfolio(): Portfolio {
   return portfolio;
 }
+
+/** The site owner as a schema.org Person, for JSON-LD. */
+export function personSchema(site: URL) {
+  const { personal } = getPortfolio();
+  return {
+    '@type': 'Person',
+    '@id': new URL('/#person', site).href,
+    name: personal.name,
+    url: site.href,
+    image: href(personal.profile),
+    sameAs: [href(personal.github), href(personal.linkedin)],
+  };
+}
