@@ -7,14 +7,24 @@ import Skills from '../components/home/Skills.astro';
 import Education from '../components/home/Education.astro';
 import Contact from '../components/home/Contact.astro';
 import PostList from '../components/PostList.astro';
-import { getPortfolio } from '../lib/portfolio';
+import { getPortfolio, personSchema } from '../lib/portfolio';
 import { getPosts } from '../lib/posts';
 
 const { personal } = getPortfolio();
 const latest = (await getPosts()).slice(0, 3);
-const description = personal.summary.replace(/\s+/g, ' ').trim().slice(0, 160);
+const summary = personal.summary.replace(/\s+/g, ' ').trim();
+// Search results show about 160 characters: cut at the last whole word and mark the cut.
+const description = summary.length <= 160 ? summary : `${summary.slice(0, 159).replace(/[\s,;:]+\S*$/, '')}…`;
+const site = Astro.site!;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { ...personSchema(site), description: summary },
+    { '@type': 'WebSite', '@id': new URL('/#website', site).href, url: site.href, name: personal.name, publisher: { '@id': new URL('/#person', site).href } },
+  ],
+};
 ---
-<Base title={`${personal.name} · ${personal.title}`} description={description}>
+<Base title={`${personal.name} · ${personal.title}`} description={description} jsonLd={jsonLd}>
   <Hero />
 
   <section id="about" class="section">

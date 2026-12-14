@@ -55,3 +55,33 @@ export async function renderOg({ kicker, title, footer }: OgCard): Promise<Uint8
   const svg = await satori(tree as never, { width: 1200, height: 630, fonts });
   return new Resvg(svg).render().asPng();
 }
+
+/** The site icon: the owner's initials on the night background, as SVG with the letters drawn as paths. */
+export async function renderIconSvg(initials: string, radius = 14): Promise<string> {
+  const size = 64;
+  const tree = el(
+    'div',
+    {
+      width: size,
+      height: size,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: radius,
+      background: 'linear-gradient(135deg, #0B1020 0%, #16224A 100%)',
+      color: '#8AB4FF',
+      fontFamily: 'Inter',
+      fontWeight: 700,
+      fontSize: 30,
+      letterSpacing: -1,
+    },
+    initials,
+  );
+  return satori(tree as never, { width: size, height: size, fonts });
+}
+
+/** The icon as a square PNG, for apple-touch-icon. iOS rounds the corners itself, so they stay square here. */
+export async function renderIconPng(initials: string, size: number): Promise<Uint8Array> {
+  const svg = await renderIconSvg(initials, 0);
+  return new Resvg(svg, { fitTo: { mode: 'width', value: size } }).render().asPng();
+}

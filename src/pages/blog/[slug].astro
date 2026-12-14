@@ -1,7 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { getPortfolio, href } from '../../lib/portfolio';
+import { getPortfolio, href, personSchema } from '../../lib/portfolio';
 import { formatDate, getPosts, readingMinutes, type Post } from '../../lib/posts';
 import '../../styles/prose.css';
 
@@ -14,6 +14,23 @@ const { post } = Astro.props as { post: Post };
 const { data } = post;
 const { Content } = await render(post);
 const { personal } = getPortfolio();
+const site = Astro.site!;
+const url = new URL(Astro.url.pathname, site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  '@id': `${url}#post`,
+  mainEntityOfPage: url,
+  url,
+  headline: data.title,
+  description: data.description,
+  image: new URL(`/og/${post.id}.png`, site).href,
+  datePublished: data.pubDate.toISOString(),
+  dateModified: (data.updatedDate ?? data.pubDate).toISOString(),
+  keywords: data.tags,
+  inLanguage: 'en',
+  author: personSchema(site),
+};
 ---
 <Base
   title={`${data.title} · ${personal.name}`}
@@ -23,6 +40,7 @@ const { personal } = getPortfolio();
   noindex={data.draft}
   publishedTime={data.pubDate}
   modifiedTime={data.updatedDate}
+  jsonLd={jsonLd}
 >
   <article class="wrap post">
     {data.draft && <p class="draft-banner">Draft: not listed or published in the production build.</p>}
